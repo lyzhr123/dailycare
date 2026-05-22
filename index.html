@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#4a90d9">
+  <meta name="description" content="血压记录、跑步记录与健康评分工具">
+  <link rel="manifest" href="manifest.json">
+  <title>我的健康日记</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <button class="menu-btn" id="menuBtn">☰</button>
+    <h1 id="pageTitle">📝 记录</h1>
+  </header>
+
+  <!-- Overlay & Side Menu -->
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <nav class="side-menu" id="sideMenu">
+    <button class="side-menu-item active" data-page="record">
+      <span class="icon">📝</span> 记录
+    </button>
+    <button class="side-menu-item" data-page="weekly">
+      <span class="icon">📈</span> 周报
+    </button>
+    <button class="side-menu-item" data-page="monthly">
+      <span class="icon">📅</span> 月报
+    </button>
+    <button class="side-menu-item" data-page="settings">
+      <span class="icon">⚙️</span> 设置
+    </button>
+  </nav>
+
+  <!-- ===== 记录页 ===== -->
+  <div class="page active" id="page-record">
+    <!-- 血压录入 -->
+    <div class="form-section">
+      <h2>🩺 记录血压</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>高压 (mmHg)</label>
+          <input type="number" id="bpSystolic" placeholder="如 125" min="30" max="300">
+        </div>
+        <div class="form-group">
+          <label>低压 (mmHg)</label>
+          <input type="number" id="bpDiastolic" placeholder="如 78" min="20" max="200">
+        </div>
+        <div class="form-group">
+          <label>脉搏 (次/分)</label>
+          <input type="number" id="bpPulse" placeholder="如 65" min="20" max="250">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>时间</label>
+          <input type="time" id="bpTime">
+        </div>
+        <div class="form-group">
+          <label>备注</label>
+          <input type="text" id="bpNote" placeholder="如：晨起空腹">
+        </div>
+      </div>
+      <button class="btn btn-primary" id="bpSubmit">保存血压记录</button>
+    </div>
+
+    <!-- 跑步录入 -->
+    <div class="form-section">
+      <h2>🏃 记录跑步</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>距离 (米)</label>
+          <input type="number" id="runDistance" placeholder="如 1000" min="0">
+        </div>
+        <div class="form-group">
+          <label>时长 (分钟)</label>
+          <input type="number" id="runDuration" placeholder="如 30" min="0" step="0.1">
+        </div>
+        <div class="form-group">
+          <label>备注</label>
+          <input type="text" id="runNote" placeholder="如：公园慢跑">
+        </div>
+      </div>
+      <div id="runPaceDisplay" style="font-size:13px;color:#999;margin-bottom:8px;"></div>
+      <button class="btn btn-primary" id="runSubmit">保存跑步记录</button>
+    </div>
+
+    <!-- 今日汇总 -->
+    <div class="form-section" id="todaySummary">
+      <h2>📊 今日汇总</h2>
+      <div id="todayContent"></div>
+    </div>
+  </div>
+
+  <!-- ===== 周报页 ===== -->
+  <div class="page" id="page-weekly">
+    <div class="form-section">
+      <h2>📈 本周统计</h2>
+      <div id="weeklyStats" class="stats-grid"></div>
+    </div>
+    <div class="chart-container">
+      <h3>血压趋势</h3>
+      <canvas id="weeklyBpChart"></canvas>
+    </div>
+    <div class="chart-container">
+      <h3>每日评分</h3>
+      <p style="font-size:12px;color:#e74c3c;margin-bottom:8px;">--- 达标线 (80分)</p>
+      <canvas id="weeklyScoreChart"></canvas>
+    </div>
+    <div class="chart-container">
+      <h3>跑步统计</h3>
+      <canvas id="weeklyRunChart"></canvas>
+    </div>
+    <div class="chart-container">
+      <h3>达标率</h3>
+      <canvas id="weeklyPieChart"></canvas>
+    </div>
+  </div>
+
+  <!-- ===== 月报页 ===== -->
+  <div class="page" id="page-monthly">
+    <div class="form-section">
+      <h2>📅 本月统计</h2>
+      <div id="monthlyStats" class="stats-grid"></div>
+    </div>
+    <div class="chart-container">
+      <h3>血压趋势</h3>
+      <canvas id="monthlyBpChart"></canvas>
+    </div>
+    <div class="chart-container">
+      <h3>每日评分</h3>
+      <p style="font-size:12px;color:#e74c3c;margin-bottom:8px;">--- 达标线 (80分)</p>
+      <canvas id="monthlyScoreChart"></canvas>
+    </div>
+    <div class="chart-container">
+      <h3>跑步统计</h3>
+      <canvas id="monthlyRunChart"></canvas>
+    </div>
+    <div class="chart-container">
+      <h3>达标率</h3>
+      <canvas id="monthlyPieChart"></canvas>
+    </div>
+  </div>
+
+  <!-- ===== 设置页 ===== -->
+  <div class="page" id="page-settings">
+    <div class="setting-group">
+      <h3>🩸 高压评分标准</h3>
+      <div id="systolicSettings"></div>
+    </div>
+    <div class="setting-group">
+      <h3>💧 低压评分标准</h3>
+      <div id="diastolicSettings"></div>
+    </div>
+    <div class="setting-group">
+      <h3>💓 脉搏评分标准</h3>
+      <div id="pulseSettings"></div>
+    </div>
+    <button class="btn btn-primary" id="settingsSave">保存设置并重新计算</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
